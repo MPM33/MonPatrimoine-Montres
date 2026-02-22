@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MonPatrimoine Montres</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&family=Syne:wght@400&display=swap" rel="stylesheet">
+<style>
+/* ═══ VARIABLES ═══ */
+:root {
+  --bg:#07080a; --surface:#0e1014; --surface2:#13161b; --surface3:#181c23;
+  --border:rgba(255,255,255,0.06); --border2:rgba(255,255,255,0.1);
+  --gold:#d4a843; --gold-bright:#f0c060; --gold-dim:#8a6a28;
+  --teal:#2dd4bf; --teal-dim:#0d7a6f; --blue:#60a5fa;
+  --rose:#fb7185; --violet:#a78bfa; --emerald:#34d399; --amber:#fbbf24;
+  --text:#f0ede6; --text-dim:#9b9690; --text-muted:#5a5650;
+  --pat:#34d399; --pat-bg:rgba(52,211,153,0.08);
+  --neu:#60a5fa; --neu-bg:rgba(96,165,250,0.08);
+  --spec:#fbbf24; --spec-bg:rgba(251,191,36,0.08);
+  --ple:#a78bfa; --ple-bg:rgba(167,139,250,0.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;font-size:13px;line-height:1.6;min-height:100vh;overflow-x:hidden;}
+
+/* ── AUTH ── */
+#authOverlay{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:1000;transition:opacity .5s ease;}
+#authOverlay.hidden{opacity:0;pointer-events:none;}
+.auth-container{width:420px;animation:authIn .6s cubic-bezier(.16,1,.3,1) both;}
+@keyframes authIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.auth-logo{text-align:center;margin-bottom:40px;}
+.auth-logo-mark{display:inline-block;width:56px;height:56px;border-radius:50%;background:conic-gradient(from 0deg,var(--gold),var(--teal),var(--gold));margin-bottom:16px;position:relative;animation:rotateLogo 8s linear infinite;}
+@keyframes rotateLogo{to{transform:rotate(360deg)}}
+.auth-logo-mark::after{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--bg);}
+.auth-logo h1{font-family:'Playfair Display',serif;font-size:26px;font-weight:400;letter-spacing:.04em;}
+.auth-logo h1 em{color:var(--gold);font-style:italic;}
+.auth-logo p{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin-top:4px;}
+.auth-tabs{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:24px;padding:4px;}
+.auth-tab{flex:1;text-align:center;padding:10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border-radius:6px;color:var(--text-muted);transition:all .2s;}
+.auth-tab.active{background:var(--surface3);color:var(--text);}
+.auth-form{display:flex;flex-direction:column;gap:14px;}
+.auth-form.hidden{display:none;}
+.field-group label{display:block;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px;}
+.field-group input{width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:6px;padding:12px 16px;color:var(--text);font-family:'Syne',sans-serif;font-size:13px;outline:none;transition:border-color .2s;}
+.field-group input:focus{border-color:var(--gold);}
+.field-group input::placeholder{color:var(--text-muted);}
+.btn-primary{background:linear-gradient(135deg,var(--gold),var(--gold-bright));color:#0d0d0d;border:none;border-radius:6px;padding:14px;font-family:'Syne',sans-serif;font-size:12px;font-weight:500;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:all .2s;margin-top:4px;}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 32px rgba(212,168,67,.3);}
+.auth-divider{text-align:center;font-size:10px;color:var(--text-muted);letter-spacing:.1em;display:flex;align-items:center;gap:12px;}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.btn-google{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:12px;color:var(--text);font-family:'Syne',sans-serif;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:all .2s;}
+.btn-google:hover{background:var(--surface3);}
+.auth-note{font-size:10px;color:var(--text-muted);text-align:center;margin-top:8px;line-height:1.8;}
+
+/* ── APP SHELL ── */
+#app{display:none;}
+#app.visible{display:block;animation:fadeUp .5s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── TOPBAR ── */
+.topbar{height:60px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 40px;background:rgba(7,8,10,.9);backdrop-filter:blur(20px);position:sticky;top:0;z-index:100;}
+.topbar-logo{font-family:'Playfair Display',serif;font-size:18px;font-weight:400;letter-spacing:.04em;flex:1;}
+.topbar-logo em{color:var(--gold);font-style:italic;}
+.topbar-nav{display:flex;gap:4px;align-items:center;flex:1;justify-content:center;}
+.nav-btn{padding:7px 16px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;border-radius:6px;cursor:pointer;color:var(--text-muted);background:transparent;border:none;font-family:'Syne',sans-serif;transition:all .15s;}
+.nav-btn.active{color:var(--text);background:var(--surface2);}
+.nav-btn:hover:not(.active){color:var(--text-dim);}
+.topbar-user{display:flex;align-items:center;gap:12px;flex:1;justify-content:flex-end;}
+.user-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--gold-dim),var(--teal-dim));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;cursor:pointer;}
+.user-name{font-size:12px;color:var(--text-dim);}
+.user-dropdown{position:absolute;top:54px;right:40px;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:8px;width:200px;display:none;z-index:200;}
+.user-dropdown.open{display:block;animation:fadeUp .2s ease;}
+.udrop-item{padding:9px 12px;border-radius:6px;font-size:12px;color:var(--text-dim);cursor:pointer;transition:all .15s;}
+.udrop-item:hover{background:var(--surface3);color:var(--text);}
+.udrop-item.danger{color:var(--rose);}
+.udrop-item.danger:hover{background:rgba(251,113,133,.08);}
+
+/* ── PAGES ── */
+.page{display:none;padding:32px 40px;max-width:1440px;}
+.page.active{display:block;animation:fadeUp .3s ease both;}
+
+/* ── HERO ── */
+.dash-hero{background:linear-gradient(135deg,#0d1117 0%,#0e1a14 50%,#0d0f1a 100%);border:1px solid var(--border2);border-radius:16px;padding:36px 40px;margin-bottom:28px;position:relative;overflow:hidden;}
+.dash-hero::before{content:'';position:absolute;top:-100px;right:-100px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(212,168,67,.08) 0%,transparent 70%);}
+.dash-hero::after{content:'';position:absolute;bottom:-80px;left:40%;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(45,212,191,.05) 0%,transparent 70%);}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;}
+.hero-title{font-family:'Playfair Display',serif;font-size:14px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+.hero-value{font-family:'Playfair Display',serif;font-size:52px;font-weight:400;line-height:1;}
+.hero-value-currency{font-size:22px;color:var(--gold-dim);margin-right:4px;}
+.hero-meta{display:flex;gap:24px;margin-top:16px;}
+.hero-stat-val{font-size:18px;font-family:'Playfair Display',serif;}
+.hero-stat-val.up{color:var(--emerald);}
+.hero-stat-val.down{color:var(--rose);}
+.hero-stat-val.gold{color:var(--gold);}
+.hero-stat-label{font-size:10px;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase;margin-top:2px;}
+.hero-right{text-align:right;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;background:rgba(212,168,67,.1);border:1px solid rgba(212,168,67,.2);border-radius:20px;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;}
+.hero-badge::before{content:'●';font-size:7px;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hero-meta-text{font-size:10px;color:var(--text-muted);}
+.hero-date{font-size:10px;color:var(--text-dim);}
+
+/* ── KPI CARDS ── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+.kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 24px;position:relative;overflow:hidden;transition:border-color .2s;}
+.kpi-card:hover{border-color:var(--border2);}
+.kpi-card-accent{position:absolute;top:0;left:0;right:0;height:2px;}
+.kpi-card:nth-child(1) .kpi-card-accent{background:linear-gradient(90deg,var(--teal),transparent);}
+.kpi-card:nth-child(2) .kpi-card-accent{background:linear-gradient(90deg,var(--blue),transparent);}
+.kpi-card:nth-child(3) .kpi-card-accent{background:linear-gradient(90deg,var(--gold),transparent);}
+.kpi-card:nth-child(4) .kpi-card-accent{background:linear-gradient(90deg,var(--rose),transparent);}
+.kpi-card-label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;}
+.kpi-card-val{font-family:'Playfair Display',serif;font-size:28px;font-weight:400;}
+.kpi-card-sub{font-size:11px;color:var(--text-muted);margin-top:6px;}
+.kpi-card-delta{font-size:12px;margin-top:8px;display:flex;align-items:center;gap:4px;}
+.kpi-card-delta.up{color:var(--emerald);}
+.kpi-card-delta.dn{color:var(--rose);}
+.kpi-card-delta.neutral{color:var(--text-muted);}
+
+/* ── GRID / PANELS ── */
+.dash-grid{display:grid;grid-template-columns:1fr 380px;gap:20px;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.panel-header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.panel-title{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-dim);}
+.panel-action{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);cursor:pointer;opacity:.8;}
+.panel-action:hover{opacity:1;}
+.panel-body{padding:20px 24px;}
+
+/* ── TABLE ── */
+.wtable{width:100%;border-collapse:collapse;}
+.wtable thead tr{background:var(--surface2);}
+.wtable th{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);padding:10px 20px;text-align:left;font-weight:400;}
+.wtable tbody tr{border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;}
+.wtable tbody tr:hover{background:var(--surface2);}
+.wtable tbody tr.sel{background:rgba(212,168,67,.05);border-left:2px solid var(--gold);}
+.wtable td{padding:14px 20px;vertical-align:middle;}
+
+/* ── TYPOGRAPHIE TABLE — remplace les inline styles ── */
+.wname{font-family:'Playfair Display',serif;font-size:16px;color:var(--text);}
+.wref{font-size:10px;color:var(--text-muted);margin-top:2px;}
+.wval-primary{font-family:'Playfair Display',serif;font-size:17px;color:var(--text);}
+.wval-pnl{font-size:10px;margin-top:2px;}
+.wval-pnl.up{color:var(--emerald);}
+.wval-pnl.dn{color:var(--rose);}
+.wt-bar{display:flex;align-items:center;gap:8px;}
+.wt-track{width:48px;height:3px;background:var(--surface3);border-radius:2px;overflow:hidden;}
+.wt-fill{height:100%;background:var(--gold);border-radius:2px;}
+.wt-pct{font-size:11px;color:var(--text-dim);}
+.td-action{opacity:0;transition:opacity .15s;}
+.wtable tbody tr:hover .td-action{opacity:1;}
+.btn-remove{background:rgba(251,113,133,.08);border:1px solid rgba(251,113,133,.2);border-radius:4px;padding:4px 8px;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--rose);cursor:pointer;font-family:'Syne',sans-serif;transition:all .15s;}
+.btn-remove:hover{background:rgba(251,113,133,.15);}
+
+/* ── CHIPS / BADGES ── */
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:20px;}
+.chip.pat{background:var(--pat-bg);color:var(--pat);border:1px solid rgba(52,211,153,.2);}
+.chip.neu{background:var(--neu-bg);color:var(--neu);border:1px solid rgba(96,165,250,.2);}
+.chip.spec{background:var(--spec-bg);color:var(--spec);border:1px solid rgba(251,191,36,.2);}
+.chip.ple{background:var(--ple-bg);color:var(--ple);border:1px solid rgba(167,139,250,.2);}
+.risk-pill{display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--text-dim);}
+.rdot{width:7px;height:7px;border-radius:50%;}
+.rdot.low{background:var(--emerald);box-shadow:0 0 6px rgba(52,211,153,.5);}
+.rdot.mod{background:var(--amber);box-shadow:0 0 6px rgba(251,191,36,.5);}
+.rdot.high{background:var(--rose);box-shadow:0 0 6px rgba(251,113,133,.5);}
+.decision-lbl{font-size:10px;letter-spacing:.08em;text-transform:uppercase;}
+.decision-lbl.conserver{color:var(--emerald);}
+.decision-lbl.renforcer{color:var(--teal);}
+.decision-lbl.alleger{color:var(--rose);}
+.decision-lbl.neutre{color:var(--blue);}
+.decision-lbl.hors{color:var(--text-muted);}
+.bc-badge{display:inline-flex;align-items:center;gap:5px;font-size:9px;padding:3px 8px;border-radius:10px;background:rgba(45,212,191,.08);color:var(--teal);border:1px solid rgba(45,212,191,.15);letter-spacing:.05em;}
+.bc-dot{width:5px;height:5px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite;}
+.bc-unregistered{font-size:10px;color:var(--text-muted);}
+
+/* ── SIDEBAR DETAIL ── */
+.sidebar{display:flex;flex-direction:column;gap:16px;}
+.detail-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;flex:1;}
+.detail-name{font-family:'Playfair Display',serif;font-size:20px;color:var(--text);}
+.detail-ref{font-size:10px;color:var(--gold-dim);letter-spacing:.1em;margin-top:4px;}
+.detail-section-title{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:10px;}
+.separator{height:1px;background:var(--border);margin:16px 0;}
+.mrow{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.03);}
+.mrow:last-child{border-bottom:none;}
+.mkey{font-size:10px;color:var(--text-muted);}
+.mval{font-size:12px;color:var(--text);}
+.mval.gold{color:var(--gold);font-family:'Playfair Display',serif;font-size:16px;}
+.mval.val-large{font-family:'Playfair Display',serif;font-size:20px;}
+.mval.up{color:var(--emerald);}
+.mval.dn{color:var(--rose);}
+.mval.warn{color:var(--amber);}
+.conf-row{display:flex;gap:3px;margin-top:6px;}
+.cseg{flex:1;height:4px;border-radius:2px;background:var(--surface3);}
+.cseg.on{background:var(--gold);}
+.detail-empty{color:var(--text-muted);font-size:11px;text-align:center;padding:50px 0;font-style:italic;}
+
+/* ── SCÉNARIOS ── */
+.scenario-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+.sc-box{padding:12px 8px;border-radius:8px;text-align:center;border:1px solid var(--border);}
+.sc-box.pess{background:rgba(251,113,133,.05);}
+.sc-box.base{background:rgba(240,237,230,.04);}
+.sc-box.opti{background:rgba(52,211,153,.05);}
+.sc-lbl{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--text-muted);}
+.sc-val{font-family:'Playfair Display',serif;font-size:16px;margin-top:4px;}
+.sc-box.pess .sc-val{color:var(--rose);}
+.sc-box.base .sc-val{color:var(--text);}
+.sc-box.opti .sc-val{color:var(--emerald);}
+
+/* ── JUSTIFICATION ── */
+.justif{font-size:11px;color:var(--text-muted);line-height:1.8;padding:12px 14px;background:rgba(212,168,67,.04);border-left:2px solid var(--gold-dim);border-radius:0 6px 6px 0;margin-top:12px;font-style:italic;}
+
+/* ── BLOCKCHAIN PANEL ── */
+.bc-panel{background:linear-gradient(135deg,#0a1a1a,#0d1410);border:1px solid rgba(45,212,191,.15);border-radius:12px;padding:20px;}
+.bc-panel-title{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);margin-bottom:14px;}
+.bc-status{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(45,212,191,.05);border:1px solid rgba(45,212,191,.1);border-radius:8px;margin-bottom:10px;}
+.bc-status-label{font-size:10px;color:var(--text-muted);}
+.bc-hash{font-family:monospace;font-size:9px;color:var(--text-muted);word-break:break-all;line-height:1.6;padding:10px;background:rgba(0,0,0,.3);border-radius:6px;margin-top:8px;}
+.bc-register-btn{width:100%;background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.2);border-radius:8px;padding:11px;color:var(--teal);font-family:'Syne',sans-serif;font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;margin-top:12px;transition:all .2s;}
+.bc-register-btn:hover{background:rgba(45,212,191,.14);}
+
+/* ── REP BARS ── */
+.rep-item{margin-bottom:14px;}
+.rep-header{display:flex;justify-content:space-between;font-size:10px;margin-bottom:5px;}
+.rep-name{color:var(--text);}
+.rep-meta{color:var(--text-muted);}
+.rep-bar{height:5px;background:var(--surface3);border-radius:3px;overflow:hidden;}
+.rep-fill{height:100%;border-radius:3px;transition:width .8s ease;}
+
+/* ── PASSEPORTS ── */
+.passport-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px;}
+.passport-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:all .25s;cursor:pointer;}
+.passport-card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 12px 40px rgba(0,0,0,.4);}
+.passport-img{height:120px;background:linear-gradient(135deg,#0e1a14,#131a22);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.passport-img::before{content:'';position:absolute;top:50%;left:50%;width:200px;height:200px;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(212,168,67,.06),transparent 60%);}
+.passport-dial{width:70px;height:70px;border-radius:50%;border:2px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);}
+.passport-onchain{position:absolute;top:10px;right:10px;}
+.passport-body{padding:16px;}
+.passport-wname{font-family:'Playfair Display',serif;font-size:15px;color:var(--text);}
+.passport-ref{font-size:10px;color:var(--text-muted);margin-top:3px;}
+.passport-footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;}
+.passport-value{font-family:'Playfair Display',serif;font-size:16px;color:var(--text);}
+.chain-line{display:flex;align-items:center;gap:8px;margin:6px 0;}
+.chain-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.chain-dot.filled{background:var(--teal);box-shadow:0 0 8px rgba(45,212,191,.4);}
+.chain-dot.empty{background:var(--surface3);border:1px solid var(--border2);}
+.chain-label{font-size:10px;color:var(--text-dim);}
+.chain-val{font-size:10px;color:var(--text-muted);margin-left:auto;font-family:monospace;}
+
+/* ── ANALYSER FORM ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.form-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;}
+.form-section-title{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--text-dim);margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.form-row{margin-bottom:16px;}
+.form-row label{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:7px;}
+.form-row input,.form-row select{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:11px 14px;color:var(--text);font-family:'Syne',sans-serif;font-size:13px;outline:none;transition:border-color .2s;}
+.form-row input:focus,.form-row select:focus{border-color:var(--gold);}
+.form-row select option{background:var(--surface2);}
+.form-row input::placeholder{color:var(--text-muted);}
+.analyze-btn{background:linear-gradient(135deg,var(--gold),var(--gold-bright));color:#0d0d0d;border:none;border-radius:8px;padding:14px 32px;font-family:'Syne',sans-serif;font-size:12px;font-weight:500;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:all .2s;margin-top:16px;}
+.analyze-btn:hover{transform:translateY(-1px);box-shadow:0 8px 32px rgba(212,168,67,.3);}
+.result-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;}
+#analysisResult{display:none;}
+#analysisResult.show{display:block;animation:fadeUp .4s ease;}
+.warning-row{padding:9px 14px;background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.15);border-radius:6px;font-size:11px;color:var(--amber);}
+
+/* ── TOAST NOTIFICATION ── */
+.toast{position:fixed;bottom:32px;right:32px;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:14px 20px;font-size:12px;color:var(--text);z-index:999;transform:translateY(20px);opacity:0;transition:all .3s;pointer-events:none;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{border-color:rgba(52,211,153,.3);color:var(--emerald);}
+.toast.error{border-color:rgba(251,113,133,.3);color:var(--rose);}
+
+/* ── MISC ── */
+.disclaimer{font-size:10px;color:var(--text-muted);padding:16px;border-top:1px solid var(--border);margin:32px 0 0;opacity:.7;}
+.mt20{margin-top:20px;}
+.page-header{margin-bottom:28px;}
+.page-h2{font-family:'Playfair Display',serif;font-size:28px;font-weight:400;}
+.page-h2 em{color:var(--gold);font-style:italic;}
+.page-sub{color:var(--text-muted);font-size:12px;margin-top:6px;line-height:1.7;max-width:560px;}
+.bc-explainer{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.bc-explainer-card{padding:16px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);}
+.bc-explainer-icon{font-size:18px;margin-bottom:8px;}
+.bc-explainer-title{font-size:12px;color:var(--text);margin-bottom:6px;}
+.bc-explainer-text{font-size:11px;color:var(--text-muted);line-height:1.7;}
+.empty-portfolio{text-align:center;padding:60px 20px;color:var(--text-muted);}
+.empty-portfolio-icon{font-size:40px;margin-bottom:16px;opacity:.4;}
+.empty-portfolio-text{font-size:13px;margin-bottom:20px;}
+
+@media(max-width:1100px){
+  .dash-grid{grid-template-columns:1fr;}
+  .kpi-row{grid-template-columns:repeat(2,1fr);}
+  .passport-grid{grid-template-columns:repeat(2,1fr);}
+  .form-grid{grid-template-columns:1fr;}
+  .page{padding:20px;}
+  .topbar{padding:0 20px;}
+  .bc-explainer{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ AUTH ══════════════════════════════════════════════════════ -->
+<div id="authOverlay">
+  <div class="auth-container">
+    <div class="auth-logo">
+      <div class="auth-logo-mark"></div>
+      <h1>Mon<em>Patrimoine</em> Montres</h1>
+      <p>Gestion patrimoniale horlogère</p>
+    </div>
+    <div class="auth-tabs">
+      <div class="auth-tab active"  onclick="UI.switchTab('login')">Connexion</div>
+      <div class="auth-tab"  onclick="UI.switchTab('register')">Créer un compte</div>
+    </div>
+    <div class="auth-form" id="loginForm">
+      <div class="field-group"><label>Email</label><input type="email" placeholder="votre@email.com" id="loginEmail"></div>
+      <div class="field-group"><label>Mot de passe</label><input type="password" placeholder="••••••••" id="loginPwd"></div>
+      <button class="btn-primary" onclick="UI.doLogin()">Accéder à mon portefeuille</button>
+      <div class="auth-divider">ou</div>
+      <button class="btn-google" onclick="UI.doLogin()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+        Continuer avec Google
+      </button>
+      <p class="auth-note">Connexion démo — entrez n'importe quel email</p>
+    </div>
+    <div class="auth-form hidden" id="registerForm">
+      <div class="field-group"><label>Prénom</label><input type="text" placeholder="Alexandre" id="regName"></div>
+      <div class="field-group"><label>Email</label><input type="email" placeholder="votre@email.com" id="regEmail"></div>
+      <div class="field-group"><label>Mot de passe</label><input type="password" placeholder="8 caractères minimum" id="regPwd"></div>
+      <button class="btn-primary" onclick="UI.doRegister()">Créer mon compte patrimonial</button>
+      <p class="auth-note">Données traitées localement — conformité RGPD.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ════════════════════════════════════════════════════════ -->
+<div id="app">
+  <nav class="topbar">
+    <div class="topbar-logo">Mon<em>Patrimoine</em></div>
+    <div class="topbar-nav">
+      <button class="nav-btn active"  onclick="UI.showPage('dashboard',this)">Dashboard</button>
+      <button class="nav-btn"  onclick="UI.showPage('passport',this)">Passeports</button>
+      <button class="nav-btn"  onclick="UI.showPage('analyze',this)">Analyser</button>
+    </div>
+    <div class="topbar-user">
+      <div class="user-name" id="userNameDisplay"></div>
+      <div class="user-avatar" id="userAvatar" onclick="UI.toggleDropdown()"></div>
+    </div>
+  </nav>
+  <div class="user-dropdown" id="userDropdown">
+    <div class="udrop-item" onclick="UI.handleResetData()">Réinitialiser les données</div>
+    <div class="udrop-item danger" onclick="UI.doLogout()">Déconnexion</div>
+  </div>
+
+  <!-- ── DASHBOARD ── -->
+  <div class="page active" id="page-dashboard">
+    <div class="dash-hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-title">Valeur Patrimoniale Totale</div>
+          <div class="hero-value"><span class="hero-value-currency">€</span><span id="heroTotal">0</span></div>
+          <div class="hero-meta">
+            <div><div class="hero-stat-val" id="heroPnl"></div><div class="hero-stat-label">P&L total</div></div>
+            <div><div class="hero-stat-val gold" id="heroProj"></div><div class="hero-stat-label">Projection 5 ans</div></div>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="hero-badge">Portefeuille actif</div>
+          <div class="hero-date" id="heroDate"></div>
+          <div class="hero-meta-text" id="heroMeta"></div>
+        </div>
+      </div>
+    </div>
+    <div class="kpi-row" id="kpiRow"></div>
+    <div class="dash-grid">
+      <div>
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Inventaire patrimonial</div>
+            <div class="panel-action" onclick="showPage('analyze',document.querySelectorAll('.nav-btn')[2])">+ Ajouter une montre</div>
+          </div>
+          <table class="wtable">
+            <thead><tr>
+              <th>Montre</th><th>Valeur</th><th>Qualification</th>
+              <th>Risque</th><th>Poids</th><th>Décision</th><th>Blockchain</th><th></th>
+            </tr></thead>
+            <tbody id="wtableBody"></tbody>
+          </table>
+        </div>
+        <div class="panel mt20 panel-body">
+          <div class="panel-title" style="margin-bottom:16px">Répartition du portefeuille</div>
+          <div id="repBars"></div>
+        </div>
+      </div>
+      <div class="sidebar">
+        <div class="detail-card" id="detailCard">
+          <div class="detail-empty">Sélectionnez une montre<br>pour son analyse détaillée</div>
+        </div>
+      </div>
+    </div>
+    <div class="disclaimer">⚠ Estimations indicatives basées sur données de marché secondaires (eBay ventes réalisées / Chrono24 annonces ajustées −30%). Ce document ne constitue pas un conseil en investissement.</div>
+  </div>
+
+  <!-- ── PASSEPORTS ── -->
+  <div class="page" id="page-passport">
+    <div class="page-header">
+      <h2 class="page-h2">Passeports <em>Blockchain</em></h2>
+      <p class="page-sub">Chaque montre peut disposer d'un passeport numérique certifié — traçabilité inviolable, historique propriétaires, anti-contrefaçon.</p>
+    </div>
+    <div class="passport-grid" id="passportGrid"></div>
+    <div class="panel panel-body">
+      <div class="panel-title" style="margin-bottom:16px">Pourquoi enregistrer sur la blockchain ?</div>
+      <div class="bc-explainer">
+        <div class="bc-explainer-card"><div class="bc-explainer-icon">⛓</div><div class="bc-explainer-title">Traçabilité inviolable</div><div class="bc-explainer-text">Historique immuable. Aucune modification rétroactive. Chaque événement est horodaté et définitif.</div></div>
+        <div class="bc-explainer-card"><div class="bc-explainer-icon">🔐</div><div class="bc-explainer-title">Anti-contrefaçon</div><div class="bc-explainer-text">Hash cryptographique du numéro de série. Une montre sans enregistrement devient suspecte à la revente.</div></div>
+        <div class="bc-explainer-card"><div class="bc-explainer-icon">📊</div><div class="bc-explainer-title">Valeur certifiée</div><div class="bc-explainer-text">L'historique certifié renforce la valeur patrimoniale. Confiance maximale lors d'une transaction.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ANALYSER ── -->
+  <div class="page" id="page-analyze">
+    <div class="page-header">
+      <h2 class="page-h2">Analyser une <em>montre</em></h2>
+      <p class="page-sub">Saisissez les données de marché pour obtenir une analyse patrimoniale complète, et ajoutez-la à votre portefeuille.</p>
+    </div>
+    <div class="form-grid">
+      <div class="form-section">
+        <div class="form-section-title">Identification</div>
+        <div class="form-row"><label>Marque & Modèle</label><input type="text" placeholder="ex: Rolex Submariner" id="fName"></div>
+        <div class="form-row"><label>Référence</label><input type="text" placeholder="ex: 124060" id="fRef"></div>
+        <div class="form-row"><label>Prix d'achat (€)</label><input type="number" placeholder="ex: 9500" id="fPurchase"></div>
+        <div class="form-section-title" style="margin-top:20px">Données eBay</div>
+        <div class="form-row"><label>Prix médian ventes (€)</label><input type="number" placeholder="ex: 9200" id="fEbayMed"></div>
+        <div class="form-row"><label>Prix min. observé (€)</label><input type="number" placeholder="ex: 8400" id="fEbayMin"></div>
+        <div class="form-row"><label>Prix max. observé (€)</label><input type="number" placeholder="ex: 10800" id="fEbayMax"></div>
+        <div class="form-row"><label>Nombre de ventes</label><input type="number" placeholder="ex: 38" id="fEbaySales"></div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Données Chrono24</div>
+        <div class="form-row"><label>Prix médian annonces (€)</label><input type="number" placeholder="ex: 12500" id="fChrono"></div>
+        <div class="form-row"><label>Décote appliquée</label>
+          <select id="fDiscount">
+            <option value="0.25">25% — Marque premium</option>
+            <option value="0.28">28% — Marque intermédiaire</option>
+            <option value="0.30" selected>30% — Standard</option>
+            <option value="0.35">35% — Marché difficile</option>
+          </select>
+        </div>
+        <div class="form-section-title" style="margin-top:20px">Passeport blockchain</div>
+        <div style="padding:16px;background:rgba(45,212,191,.05);border:1px solid rgba(45,212,191,.1);border-radius:8px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+            <input type="checkbox" id="fBlockchain" style="accent-color:var(--teal);width:16px;height:16px">
+            <label for="fBlockchain" style="font-size:12px;color:var(--teal);cursor:pointer">Créer un passeport blockchain</label>
+          </div>
+          <p style="font-size:10px;color:var(--text-muted);line-height:1.7">Hash cryptographique généré à partir du numéro de série. Données publiques : existence + hash. Données privées : propriétaire + prix.</p>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="analyze-btn" onclick="UI.runAnalysis()">Analyser →</button>
+        </div>
+      </div>
+    </div>
+    <div id="analysisResult" class="mt20">
+      <div class="result-section">
+        <div class="panel-title" style="margin-bottom:20px">Résultat de l'analyse</div>
+        <div id="resultContent"></div>
+        <div id="addToPortfolioSection" style="display:none;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+          <button class="analyze-btn" onclick="UI.addCurrentToPortfolio()" style="margin-top:0">Ajouter au portefeuille →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+
+<div class="toast" id="toast"></div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
